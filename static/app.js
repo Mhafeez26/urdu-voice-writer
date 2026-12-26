@@ -177,3 +177,22 @@ function replaceWord(wrong, right) {
   setText(editor.value.replace(wordPattern(wrong), () => right));
   addRule(wrong, right);
 }
+
+function showRules(list) {
+  rules = list;
+  $("rules").replaceChildren(...list.map(r =>
+    row(`${r.wrong} ← ${r.right}`, null, async () => showRules(await api("rules", "DELETE", { wrong: r.wrong })))));
+}
+
+async function addRule(wrong, right) {
+  showRules(await api("rules", "POST", { wrong, right }));
+}
+
+$("addRule").onclick = async () => {
+  const wrong = $("wrong").value.trim(), right = $("right").value.trim();
+  if (!wrong || !right) return say("دونوں لفظ لکھیں");
+  await addRule(wrong, right);
+  $("wrong").value = $("right").value = "";
+};
+
+api("rules").then(showRules);

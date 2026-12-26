@@ -62,3 +62,30 @@ def save_doc(doc_id):
 def delete_doc(doc_id):
     query("DELETE FROM docs WHERE id=?", (doc_id,))
     return jsonify(ok=True)
+
+
+query("CREATE TABLE IF NOT EXISTS rules(wrong TEXT PRIMARY KEY, right TEXT)")
+
+
+def all_rules():
+    return query("SELECT wrong, right FROM rules ORDER BY wrong")[0]
+
+
+@app.get("/api/rules")
+def list_rules():
+    return jsonify(all_rules())
+
+
+@app.post("/api/rules")
+def add_rule():
+    wrong, right = (v.strip() for v in payload("wrong", "right"))
+    if not wrong or not right:
+        abort(400)
+    query("INSERT OR REPLACE INTO rules VALUES(?, ?)", (wrong, right))
+    return jsonify(all_rules())
+
+
+@app.delete("/api/rules")
+def delete_rule():
+    query("DELETE FROM rules WHERE wrong=?", payload("wrong"))
+    return jsonify(all_rules())
