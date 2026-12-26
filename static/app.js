@@ -94,3 +94,55 @@ editor.oninput = title.oninput = changed;
 $("new").onclick = create;
 $("undo").onclick = undo;
 refresh().then(docs => docs.length ? open(docs[0].id) : create());
+
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, listening = false;
+
+function write(text) {
+  snapshot();
+  const start = editor.selectionStart, end = editor.selectionEnd;
+  const before = editor.value.slice(0, start);
+  const gap = before && !/\s$/.test(before) && !/^[۔،؟!\n]/.test(text) ? " " : "";
+  editor.setRangeText(gap + text, start, end, "end");
+  changed();
+}
+
+function setMic(on) {
+  listening = on;
+  $("mic").setAttribute("aria-pressed", on);
+  $("mic").textContent = on ? "روکیں" : "بولنا شروع کریں";
+  if (!on) $("live").textContent = "";
+}
+
+function startMic() {
+  if (!Speech) return say("آواز کے لیے Chrome یا Edge استعمال کریں");
+  recog = new Speech();
+  recog.lang = "ur-PK";
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const text = e.results[i][0].transcript.trim();
+      if (e.results[i].isFinal) heard(text);
+      else interim += text + " ";
+    }
+    $("live").textContent = interim;
+  };
+  recog.onerror = e => {
+    if (e.error === "no-speech") return;
+    say(e.error === "not-allowed" ? "مائیک کی اجازت دیں" : "آواز میں مسئلہ: " + e.error);
+    setMic(false);
+  };
+  recog.onend = () => listening && recog.start();
+  recog.start();
+  setMic(true);
+}
+
+function stopMic() {
+  setMic(false);
+  recog.stop();
+}
+
+let heard = write;
+$("mic").onclick = () => listening ? stopMic() : startMic();
