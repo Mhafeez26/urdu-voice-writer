@@ -196,3 +196,12 @@ $("addRule").onclick = async () => {
 };
 
 api("rules").then(showRules);
+
+$("fix").onclick = async () => {
+  const id = current, original = editor.value;
+  say("درست کیا جا رہا ہے…");
+  const result = await api("correct", "POST", { text: original });
+  if (id !== current || editor.value !== original) return say("تحریر بدل گئی، دوبارہ کوشش کریں");
+  setText(result.text);
+  say(result.ai ? "درست ہو گیا" : "صرف لغت لاگو ہوئی (AI key سیٹ نہیں)");
+};
