@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اردو آواز نویس</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+<aside>
+  <h1>آواز نویس</h1>
+  <button id="new">نئی تحریر</button>
+  <ul id="list"></ul>
+  <details>
+    <summary>میری لغت</summary>
+    <input id="wrong" placeholder="غلط لفظ">
+    <input id="right" placeholder="درست لفظ">
+    <button id="addRule">لفظ محفوظ کریں</button>
+    <ul id="rules"></ul>
+  </details>
+</aside>
+<main>
+  <input id="title" placeholder="عنوان">
+  <div class="bar">
+    <button id="undo">واپس</button>
+    <button id="fix">درست کریں</button>
+    <button id="copy">کاپی</button>
+    <button id="download">ڈاؤن لوڈ</button>
+    <span id="status" role="status"></span>
+  </div>
+  <textarea id="editor" placeholder="مائیک دبائیں اور بولیں"></textarea>
+  <footer>
+    <button id="mic" aria-pressed="false">بولنا شروع کریں</button>
+    <p id="live"></p>
+    <small>کہیں: «نئی لائن»، «فل اسٹاپ»، «آخری لفظ مٹاؤ»، «واپس کرو»، «درست کرو»، «کتاب کی جگہ قلم لکھو»</small>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
