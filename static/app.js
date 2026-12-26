@@ -146,3 +146,34 @@ function stopMic() {
 
 let heard = write;
 $("mic").onclick = () => listening ? stopMic() : startMic();
+
+const commands = {
+  "نئی لائن": () => write("\n"),
+  "فل اسٹاپ": () => write("۔"),
+  "ختمہ": () => write("۔"),
+  "کوما": () => write("،"),
+  "سوالیہ نشان": () => write("؟"),
+  "آخری لفظ مٹاؤ": () => setText(editor.value.replace(/\s*\S+\s*$/, "")),
+  "واپس کرو": undo,
+  "لکھنا بند کرو": stopMic,
+  "درست کرو": () => $("fix").click(),
+  "ٹھیک کرو": () => $("fix").click()
+};
+
+const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wordPattern = w => new RegExp(`(?<![\\p{L}\\p{M}])${escape(w)}(?![\\p{L}\\p{M}])`, "gu");
+const applyRules = text => rules.reduce((t, r) => t.replace(wordPattern(r.wrong), () => r.right), text);
+
+heard = text => {
+  const clean = text.replace(/[۔.!?؟]+$/, "").trim();
+  if (commands[clean]) return commands[clean]();
+  const swap = clean.match(/^(.+?) کی جگہ (.+?) (?:لکھو|لکھ دو|کرو|کر دو)$/);
+  if (swap) return replaceWord(swap[1], swap[2]);
+  write(applyRules(text.replace(/^یہ لکھ (?:دو|دے|دیں)\s*/, "")));
+};
+
+function replaceWord(wrong, right) {
+  if (!wordPattern(wrong).test(editor.value)) return say(`«${wrong}» نہیں ملا`);
+  setText(editor.value.replace(wordPattern(wrong), () => right));
+  addRule(wrong, right);
+}
