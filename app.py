@@ -1,0 +1,64 @@
+import json
+import os
+import re
+import sqlite3
+import urllib.request
+from contextlib import closing
+
+from flask import Flask, abort, jsonify, request
+
+app = Flask(__name__, static_folder="static")
+DB = os.environ.get("UVW_DB", "data.db")
+
+
+def query(sql, args=()):
+    with closing(sqlite3.connect(DB)) as con, con:
+        con.row_factory = sqlite3.Row
+        cur = con.execute(sql, args)
+        return [dict(r) for r in cur.fetchall()], cur.lastrowid
+
+
+query("CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY, title TEXT, body TEXT, "
+      "updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP)")
+
+
+def payload(*keys):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), str) for k in keys):
+        abort(400)
+    return [data[k] for k in keys]
+
+
+@app.get("/")
+def home():
+    return app.send_static_file("index.html")
+
+
+@app.get("/api/docs")
+def list_docs():
+    return jsonify(query("SELECT id, title FROM docs ORDER BY updated DESC, id DESC")[0])
+
+
+@app.post("/api/docs")
+def create_doc():
+    _, new_id = query("INSERT INTO docs(title, body) VALUES('', '')") if request.is_json else abort(400)
+    return jsonify(id=new_id, title="", body="")
+
+
+@app.get("/api/docs/<int:doc_id>")
+def read_doc(doc_id):
+    rows = query("SELECT * FROM docs WHERE id=?", (doc_id,))[0]
+    return jsonify(rows[0]) if rows else abort(404)
+
+
+@app.put("/api/docs/<int:doc_id>")
+def save_doc(doc_id):
+    title, body = payload("title", "body")
+    query("UPDATE docs SET title=?, body=?, updated=CURRENT_TIMESTAMP WHERE id=?", (title, body, doc_id))
+    return jsonify(ok=True)
+
+
+@app.delete("/api/docs/<int:doc_id>")
+def delete_doc(doc_id):
+    query("DELETE FROM docs WHERE id=?", (doc_id,))
+    return jsonify(ok=True)
