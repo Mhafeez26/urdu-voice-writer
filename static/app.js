@@ -205,3 +205,16 @@ $("fix").onclick = async () => {
   setText(result.text);
   say(result.ai ? "درست ہو گیا" : "صرف لغت لاگو ہوئی (AI key سیٹ نہیں)");
 };
+
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText(editor.value);
+  say("کاپی ہو گیا");
+};
+
+$("download").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([editor.value], { type: "text/plain;charset=utf-8" }));
+  link.download = (title.value || "تحریر") + ".txt";
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
